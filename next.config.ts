@@ -1,18 +1,20 @@
 import type { NextConfig } from "next";
 
 /**
- * Sitio servido como export estático bajo el subdirectorio /aviat
- * (ej: https://cassdev.com.ar/aviat).
+ * Export estático (HTML/CSS/JS) para hosting tipo Apache/cPanel.
  *
- * - output: "export"  → genera HTML/CSS/JS estático en la carpeta `out/`.
- * - basePath/assetPrefix → hacen que todas las rutas y assets cuelguen de /aviat.
+ * - BASE_PATH: subdirectorio donde se publica el sitio.
+ *     · Raíz de un dominio (ej. https://aviat2.riojadev.com.ar) → sin definir.
+ *     · Subcarpeta (ej. https://cassdev.com.ar/aviat)          → BASE_PATH=/aviat
  * - images.unoptimized → requerido por el export estático (sin servidor de imágenes).
  * - trailingSlash → genera carpetas con index.html, más amigable para Apache/cPanel.
  */
+const basePath = process.env.BASE_PATH?.replace(/\/$/, "") || undefined;
+
 const nextConfig: NextConfig = {
   output: "export",
-  basePath: "/aviat",
-  assetPrefix: "/aviat",
+  basePath,
+  assetPrefix: basePath,
   distDir: "dist",
   trailingSlash: true,
   images: {

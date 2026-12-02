@@ -1,103 +1,103 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import clsx from "clsx";
 import { Plus } from "lucide-react";
-import type { GaleriaItem } from "@/lib/config";
-import SafeImage from "./SafeImage";
-
-const easeOut = [0.16, 1, 0.3, 1] as const;
-
-interface Props {
-  items: GaleriaItem[];
-}
+import { cld, type GaleriaItem } from "@/lib/config";
 
 /**
- * Acordeón de instalaciones: lista de ítems que al expandirse muestran la
- * imagen y descripción del sector. Una preview grande acompaña a la derecha.
+ * Acordeón de espacios. En escritorio la foto del ítem abierto se ve a la
+ * derecha y cambia con un fundido; en móvil la foto aparece dentro del ítem.
+ * La apertura usa grid-template-rows (0fr → 1fr) para animar la altura real
+ * del contenido sin medirlo con JS.
  */
-export default function InstalacionesAccordion({ items }: Props) {
+export default function InstalacionesAccordion({ items }: { items: GaleriaItem[] }) {
   const [active, setActive] = useState(0);
+  const shown = active >= 0 ? active : 0;
 
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
-      {/* Lista desplegable */}
-      <ul className="flex flex-col border-t border-ink/12">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+      <ul className="border-t border-line">
         {items.map((item, i) => {
           const isOpen = active === i;
+          const panelId = `espacio-${i}`;
           return (
-            <li key={item.titulo} className="border-b border-ink/12">
-              <button
-                type="button"
-                onClick={() => setActive(isOpen ? -1 : i)}
-                aria-expanded={isOpen}
-                className="flex w-full items-center justify-between gap-4 py-5 text-left"
-              >
-                <span
-                  className={`font-heading text-[clamp(1.2rem,2.4vw,1.7rem)] font-semibold tracking-tight transition-colors ${
-                    isOpen ? "text-forest" : "text-ink/70"
-                  }`}
+            <li key={item.titulo} className="border-b border-line">
+              <h3>
+                <button
+                  type="button"
+                  onClick={() => setActive(isOpen ? -1 : i)}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="group flex w-full items-center justify-between gap-4 py-5 text-left"
                 >
-                  {item.titulo}
-                </span>
-                <motion.span
-                  animate={{ rotate: isOpen ? 45 : 0 }}
-                  transition={{ duration: 0.3, ease: easeOut }}
-                  className={`grid h-9 w-9 flex-shrink-0 place-items-center rounded-full transition-colors ${
-                    isOpen ? "bg-leaf text-forest" : "bg-mist text-forest"
-                  }`}
-                >
-                  <Plus size={18} strokeWidth={2.5} />
-                </motion.span>
-              </button>
-
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    key="content"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.4, ease: easeOut }}
-                    className="overflow-hidden"
+                  <span
+                    className={clsx(
+                      "font-heading text-[clamp(1.15rem,2.2vw,1.5rem)] font-semibold tracking-tight transition-colors duration-200",
+                      isOpen ? "text-forest" : "text-ink/75 group-hover:text-forest"
+                    )}
                   >
-                    <p className="pb-5 pr-12 text-muted">{item.texto}</p>
-                    {/* Imagen inline para mobile (en desktop se ve en el panel derecho) */}
-                    <div className="mb-6 aspect-[16/10] overflow-hidden rounded-2xl bg-mist lg:hidden">
-                      <SafeImage src={item.src} alt={item.alt} />
-                    </div>
-                  </motion.div>
+                    {item.titulo}
+                  </span>
+                  <span
+                    aria-hidden
+                    className={clsx(
+                      "grid size-9 shrink-0 place-items-center rounded-full transition-[transform,background-color,color] duration-200 ease-[var(--ease-out)]",
+                      isOpen ? "rotate-45 bg-forest text-white" : "bg-mist text-forest"
+                    )}
+                  >
+                    <Plus size={18} strokeWidth={2.25} />
+                  </span>
+                </button>
+              </h3>
+
+              <div
+                id={panelId}
+                className={clsx(
+                  "grid transition-[grid-template-rows,opacity] duration-300 ease-[var(--ease-out)]",
+                  isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                 )}
-              </AnimatePresence>
+              >
+                <div className="overflow-hidden" inert={!isOpen}>
+                  <p className="pr-12 pb-5 text-muted">{item.texto}</p>
+                  <div className="mb-6 aspect-[16/10] overflow-hidden rounded-2xl bg-mist lg:hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={cld(item.src, 800)}
+                      alt={item.alt}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
             </li>
           );
         })}
       </ul>
 
-      {/* Panel de imagen (desktop) con crossfade */}
-      <div className="relative hidden aspect-[4/3] overflow-hidden rounded-[28px] bg-mist shadow-[0_30px_70px_-40px_rgba(31,42,36,0.4)] ring-1 ring-ink/5 lg:block">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={active}
-            initial={{ opacity: 0, scale: 1.04 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.02 }}
-            transition={{ duration: 0.6, ease: easeOut }}
-            className="absolute inset-0"
-          >
-            {active >= 0 && (
-              <SafeImage src={items[active].src} alt={items[active].alt} />
+      <div
+        aria-hidden
+        className="relative hidden aspect-[4/3] overflow-hidden rounded-[var(--radius-media)] bg-mist shadow-[0_30px_60px_-40px_rgba(27,67,96,0.6)] lg:block"
+      >
+        {items.map((item, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={item.titulo}
+            src={cld(item.src, 1100)}
+            alt=""
+            loading="lazy"
+            className={clsx(
+              "absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out",
+              i === shown ? "opacity-100" : "opacity-0"
             )}
-          </motion.div>
-        </AnimatePresence>
-
-        {active >= 0 && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent p-6">
-            <span className="font-heading text-xl font-semibold text-white">
-              {items[active].titulo}
-            </span>
-          </div>
-        )}
+          />
+        ))}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-forest/70 to-transparent p-6 pt-16">
+          <span className="font-heading text-xl font-semibold text-white">
+            {items[shown].titulo}
+          </span>
+        </div>
       </div>
     </div>
   );

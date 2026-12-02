@@ -1,108 +1,86 @@
 import Link from "next/link";
-import { CONFIG, whatsappBaseUrl } from "@/lib/config";
+import { AREAS, CONFIG, INSTITUCIONAL, telHref, whatsappUrl } from "@/lib/config";
 
-const telHref = `tel:${CONFIG.telefonos[0].replace(/[^+\d]/g, "")}`;
+const linkCls =
+  "text-[0.95rem] text-white/75 transition-colors duration-150 hover:text-white";
 
-interface FooterLink {
-  href: string;
-  label: string;
-  external?: boolean;
-}
-
-const columns: { title: string; links: FooterLink[] }[] = [
-  {
-    title: "Clínica",
-    links: [
-      { href: "/la-clinica", label: "Sobre nosotros" },
-      { href: "/la-clinica#instalaciones", label: "Instalaciones" },
-      { href: "/servicios", label: "Servicios" },
-    ],
-  },
-  {
-    title: "Pacientes",
-    links: [
-      { href: "/servicios", label: "Consultorios" },
-      { href: "/la-clinica", label: "Instalaciones" },
-      { href: "/ubicacion", label: "Ubicación" },
-    ],
-  },
-  {
-    title: "Contacto",
-    links: [
-      { href: telHref, label: "Teléfono" },
-      { href: `mailto:${CONFIG.email}`, label: "Email" },
-      { href: whatsappBaseUrl, label: "WhatsApp", external: true },
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
-      { href: "/", label: "Política de privacidad" },
-      { href: "/", label: "Términos" },
-      { href: "/", label: "Aviso legal" },
-    ],
-  },
-];
-
-/** Footer con columnas de enlaces y aviso de copyright. */
+/** Pie: marca, accesos institucionales, áreas y contacto (estructura del sitio publicado). */
 export default function Footer() {
+  const areas = AREAS.filter((a) => a.slug !== "aviat");
+
   return (
-    <footer className="bg-forest px-0 pt-16 pb-8 text-white/75">
-      <div className="mx-auto w-[min(1160px,100%-40px)]">
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-[1.4fr_repeat(4,1fr)]">
+    <footer className="bg-forest pt-16 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] text-white">
+      <div className="mx-auto w-[min(1200px,100%-32px)]">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-[1.4fr_1fr_1.2fr_1.2fr]">
           <div className="col-span-2 md:col-span-1">
             <Link
               href="/"
-              className="flex items-center font-heading text-2xl font-bold tracking-tight text-white"
+              className="inline-flex items-baseline font-heading text-[1.75rem] font-bold tracking-tight text-white"
             >
               {CONFIG.nombre}
-              <span className="ml-0.5 text-leaf">+</span>
+              <span className="ml-0.5 text-leaf" aria-hidden>
+                +
+              </span>
             </Link>
-            <p className="mt-3 max-w-[28ch] text-[0.95rem]">{CONFIG.subtitulo}</p>
+            <p className="mt-3 max-w-[30ch] text-[0.95rem] text-white/70">{CONFIG.subtitulo}</p>
           </div>
 
-          {columns.map((col) => (
-            <div key={col.title}>
-              <h4 className="mb-3.5 font-body text-[0.95rem] font-semibold text-white">
-                {col.title}
-              </h4>
-              <ul className="grid list-none gap-2.5 p-0">
-                {col.links.map((link, i) => {
-                  const isInternal =
-                    link.href.startsWith("/") && !link.external;
-                  const cls =
-                    "text-[0.95rem] no-underline transition-colors hover:text-leaf";
-                  return (
-                    <li key={`${link.label}-${i}`}>
-                      {isInternal ? (
-                        <Link href={link.href} className={cls}>
-                          {link.label}
-                        </Link>
-                      ) : (
-                        <a
-                          href={link.href}
-                          className={cls}
-                          {...(link.external
-                            ? { target: "_blank", rel: "noopener noreferrer" }
-                            : {})}
-                        >
-                          {link.label}
-                        </a>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+          <nav aria-label="Aviat">
+            <h2 className="mb-4 font-heading text-[0.95rem] font-semibold text-leaf">Aviat</h2>
+            <ul className="grid gap-2.5">
+              {INSTITUCIONAL.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={linkCls}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Áreas">
+            <h2 className="mb-4 font-heading text-[0.95rem] font-semibold text-leaf">Áreas</h2>
+            <ul className="grid gap-2.5">
+              {areas.map((a) => (
+                <li key={a.slug}>
+                  <Link href={a.href} className={linkCls}>
+                    {a.titulo}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="col-span-2 md:col-span-1">
+            <h2 className="mb-4 font-heading text-[0.95rem] font-semibold text-leaf">Contacto</h2>
+            <ul className="grid gap-2.5">
+              <li>
+                <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                  WhatsApp <span className="tabular">{CONFIG.telefonoVisible}</span>
+                </a>
+              </li>
+              <li>
+                <a href={telHref} className={linkCls}>
+                  Llamar por teléfono
+                </a>
+              </li>
+              <li>
+                <Link href="/ubicacion/" className={linkCls}>
+                  {CONFIG.direccion}
+                </Link>
+              </li>
+              <li className="tabular text-[0.95rem] text-white/60">{CONFIG.horarioGeneral}</li>
+            </ul>
+          </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap justify-between gap-2 border-t border-white/18 pt-6 text-[0.85rem]">
+        <div className="mt-14 flex flex-wrap justify-between gap-2 border-t border-white/15 pt-6 text-[0.85rem] text-white/60">
           <span>
-            © {new Date().getFullYear()} {CONFIG.nombre}. Todos los derechos
-            reservados.
+            © {new Date().getFullYear()} {CONFIG.nombre}. Todos los derechos reservados.
           </span>
-          <span>{CONFIG.direccion}</span>
+          <span>
+            {CONFIG.direccion}, {CONFIG.ciudad}
+          </span>
         </div>
       </div>
     </footer>

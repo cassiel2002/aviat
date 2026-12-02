@@ -1,45 +1,61 @@
 @import "tailwindcss";
 
+/* ───────────────────────── Tokens ─────────────────────────
+   Paleta y tipografías del sitio publicado (aviat2.riojadev.com.ar).
+   No se agregan colores nuevos: los estados derivan de estos tokens. */
 :root {
-  /* Paleta clara y profesional: blancos + verdes claros */
-  --forest: #2f6b4f; /* verde principal (antes muy oscuro) */
-  --moss: #e8f3ec; /* fondo verde muy claro para secciones */
-  --leaf: #5bbd7a; /* verde de acento, fresco */
-  --leaf-d: #3f9e63; /* verde acento un poco más saturado */
-  --bone: #ffffff; /* base blanca */
-  --mist: #eef4f0; /* gris-verde muy claro para placeholders/cards */
-  --ink: #1f2a24; /* texto principal, verde-grisáceo oscuro */
-  --muted: #5f6f66; /* texto secundario */
+  --forest: #1b4360; /* azul institucional: botones, footer, títulos de sección */
+  --verde: #6b9a1f; /* verde de marca: titulares grandes */
+  --leaf: #a8d44a; /* verde lima de acento (el "+" del logo) */
+  --leaf-d: #557d17; /* verde oscuro: texto pequeño sobre blanco */
+  --bone: #ffffff;
+  --mist: #f2f5f8; /* fondo de bloques secundarios */
+  --ink: #444444; /* texto principal */
+  --muted: #555555; /* texto secundario */
+
+  --forest-press: color-mix(in oklab, var(--forest) 86%, black);
+  --line: color-mix(in oklab, var(--forest) 14%, transparent);
+
+  /* Curvas de animación (emil-design-eng) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --radius-media: 28px;
 }
 
 @theme inline {
   --color-forest: var(--forest);
-  --color-moss: var(--moss);
+  --color-verde: var(--verde);
   --color-leaf: var(--leaf);
   --color-leaf-d: var(--leaf-d);
   --color-bone: var(--bone);
   --color-mist: var(--mist);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-line: var(--line);
   --font-heading: var(--font-heading);
   --font-body: var(--font-body);
-  --font-serif: var(--font-serif);
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+html {
+  scroll-behavior: smooth;
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  scrollbar-color: color-mix(in oklab, var(--forest) 35%, transparent) transparent;
+  scrollbar-width: thin;
 }
 
 body {
   background: var(--bone);
   color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
-  line-height: 1.6;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-}
-
-* {
-  box-sizing: border-box;
+  -moz-osx-font-smoothing: grayscale;
+  caret-color: var(--forest);
 }
 
 h1,
@@ -47,50 +63,125 @@ h2,
 h3,
 h4 {
   font-family: var(--font-heading), system-ui, sans-serif;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
   margin: 0;
 }
 
-h1 {
-  font-weight: 800;
+p {
+  text-wrap: pretty;
 }
 
-.font-heading {
-  font-family: var(--font-heading), system-ui, sans-serif;
-}
-
-.font-serif {
-  font-family: var(--font-serif), Georgia, serif;
-}
-
-.accent-serif {
-  font-family: var(--font-serif), Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
 }
 
 ::selection {
   background: var(--leaf);
-  color: #ffffff;
+  color: var(--forest);
 }
 
 :focus-visible {
-  outline: 3px solid var(--leaf);
+  outline: 2px solid var(--forest);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto !important;
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───────────── Entrada del hero ─────────────
+   Clásica: cada bloque aparece con un fundido y un ascenso corto, escalonado.
+   CSS puro (corre sin esperar a React) y respeta movimiento reducido. */
+.fade-in {
+  animation: fade-in-up 700ms var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
+}
+
+.fade-in-soft {
+  animation: fade-in-soft 900ms var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes fade-in-soft {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+/* ───────────── Revelado al hacer scroll ─────────────
+   Solo se oculta si hay JS (clase .js en <html>), así el contenido nunca
+   queda invisible si el script falla. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 600ms var(--ease-out),
+    transform 800ms var(--ease-out);
+  transition-delay: var(--delay, 0ms);
+}
+.js [data-reveal][data-inview] {
+  opacity: 1;
+  transform: none;
+}
+
+.js [data-reveal="image"] {
+  transform: none;
+  transition: opacity 900ms var(--ease-out);
+  transition-delay: var(--delay, 0ms);
+}
+
+/* ───────────── Transiciones entre páginas (View Transitions) ───────────── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(.page-exit) {
+  animation: 160ms var(--ease-out) both vt-out;
+}
+::view-transition-new(.page-enter) {
+  animation: 380ms var(--ease-out) 90ms both vt-in;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ───────────── Movimiento reducido ───────────── */
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
   }
 }

@@ -1,32 +1,21 @@
-"use client";
+import { whatsappUrl } from "@/lib/config";
+import { WhatsappIcon } from "./icons";
 
-import { motion } from "framer-motion";
-import { whatsappBaseUrl } from "@/lib/config";
-
-/** Botón flotante de WhatsApp con aparición diferida y micro-interacción al hover. */
+/**
+ * Botón flotante de WhatsApp. Aparece con un fundido a 1 s de la carga
+ * (CSS: .fade-in) y responde al toque con scale(0.95). Sin animaciones en bucle.
+ */
 export default function WhatsappFloat() {
   return (
-    <motion.a
-      href={whatsappBaseUrl}
+    <a
+      href={whatsappUrl()}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escribinos por WhatsApp"
-      className="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-[60] grid h-14 w-14 place-items-center rounded-full bg-leaf text-forest shadow-[0_12px_30px_-8px_rgba(0,0,0,0.45)]"
-      initial={{ opacity: 0, scale: 0.6, y: 20 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.6, delay: 1, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ scale: 1.08 }}
-      whileTap={{ scale: 0.96 }}
+      className="fade-in fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 grid size-14 place-items-center rounded-full bg-verde text-white shadow-[0_14px_30px_-10px_rgba(27,67,96,0.6)] transition-[transform,background-color] duration-[160ms] ease-[var(--ease-out)] hover:bg-leaf-d active:scale-95 sm:right-6 sm:bottom-6"
+      style={{ "--delay": "1000ms" } as React.CSSProperties}
     >
-      <svg
-        width="28"
-        height="28"
-        viewBox="0 0 24 24"
-        fill="currentColor"
-        aria-hidden="true"
-      >
-        <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.8 1.2 2.1 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z" />
-      </svg>
-    </motion.a>
+      <WhatsappIcon size={28} />
+    </a>
   );
 }

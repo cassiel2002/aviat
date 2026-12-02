@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
-import Ubicacion from "@/components/Ubicacion";
-import { CONFIG } from "@/lib/config";
+import { Navigation } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
+import ContactBlock from "@/components/ContactBlock";
+import Button from "@/components/Button";
+import { WhatsappIcon } from "@/components/icons";
+import { CONFIG, mapsUrl, whatsappUrl } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: `Ubicación | ${CONFIG.nombre}`,
@@ -9,8 +13,24 @@ export const metadata: Metadata = {
 
 export default function UbicacionPage() {
   return (
-    <div className="pt-28 sm:pt-32">
-      <Ubicacion />
-    </div>
+    <>
+      <PageHeader
+        seccion="Ubicación"
+        titulo={CONFIG.direccion}
+        descripcion={`Estamos en pleno centro de ${CONFIG.ciudad.split(",")[0]}. ${CONFIG.horarioGeneral}.`}
+        acciones={
+          <>
+            <Button href={mapsUrl} trailing={<Navigation size={16} />}>
+              Abrir en Google Maps
+            </Button>
+            <Button href={whatsappUrl()} variant="outline">
+              <WhatsappIcon size={18} />
+              Escribinos por WhatsApp
+            </Button>
+          </>
+        }
+      />
+      <ContactBlock />
+    </>
   );
 }

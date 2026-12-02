@@ -1,63 +1,73 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
+import type { AnchorHTMLAttributes, ReactNode } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 
-type Variant = "leaf" | "dark" | "line";
+type Variant = "solid" | "outline" | "light";
 
+/*
+ * Respuesta al toque: scale(0.97) en :active con 160 ms ease-out (emil-design-eng).
+ * Transiciones de propiedades concretas, nunca `all`.
+ * En Tailwind v4, `hover:` solo aplica en dispositivos con hover real, así que
+ * en pantallas táctiles no quedan estados "pegados".
+ */
 const base =
-  "inline-flex items-center gap-2.5 rounded-full px-6 py-3.5 font-semibold text-[1rem] transition-transform duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0";
+  "group/btn inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-6 text-[0.975rem] font-semibold leading-none select-none " +
+  "transition-[transform,background-color,color,border-color] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97]";
 
 const variants: Record<Variant, string> = {
-  leaf: "bg-leaf text-forest hover:bg-[#63d172] shadow-[0_10px_24px_-10px_rgba(76,193,92,0)] hover:shadow-[0_10px_24px_-10px_rgba(76,193,92,0.8)]",
-  dark: "bg-ink text-white hover:bg-forest",
-  line: "border border-white/45 text-white bg-transparent hover:bg-white/10",
+  solid: "bg-forest text-white hover:bg-[var(--forest-press)]",
+  outline: "border border-forest/25 bg-white text-forest hover:border-forest",
+  light: "bg-white text-forest hover:bg-leaf",
 };
 
-interface CommonProps {
+interface ButtonProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  href: string;
   variant?: Variant;
   children: ReactNode;
-  className?: string;
+  /** Ícono al final: se desplaza 3 px al pasar el mouse. */
+  trailing?: ReactNode;
+  /** Tipos de transición para la navegación interna (View Transitions). */
+  transitionTypes?: string[];
 }
 
-type AnchorButtonProps = CommonProps &
-  AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
-
-type NativeButtonProps = CommonProps &
-  ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined };
-
-type ButtonProps = AnchorButtonProps | NativeButtonProps;
-
-/** Botón compartido (ancla o <button>) con las tres variantes del sitio original. */
+/** Botón-enlace del sitio. Rutas internas con next/link; externas abren en pestaña nueva. */
 export default function Button({
-  variant = "leaf",
+  href,
+  variant = "solid",
   children,
+  trailing,
   className,
+  transitionTypes,
   ...props
 }: ButtonProps) {
   const classes = clsx(base, variants[variant], className);
+  const isInternal = href.startsWith("/") && !href.startsWith("//");
 
-  if ("href" in props && props.href !== undefined) {
-    const { href, ...anchorProps } = props as AnchorButtonProps;
-    // Rutas internas → next/link (navegación cliente + transición). Externas → <a>.
-    const isInternal = href.startsWith("/") && !href.startsWith("//");
-    if (isInternal) {
-      return (
-        <Link href={href} className={classes} {...anchorProps}>
-          {children}
-        </Link>
-      );
-    }
+  const content = (
+    <>
+      {children}
+      {trailing && (
+        <span
+          aria-hidden
+          className="inline-flex transition-transform duration-200 ease-[var(--ease-out)] group-hover/btn:translate-x-[3px]"
+        >
+          {trailing}
+        </span>
+      )}
+    </>
+  );
+
+  if (isInternal) {
     return (
-      <a href={href} className={classes} {...anchorProps}>
-        {children}
-      </a>
+      <Link href={href} className={classes} transitionTypes={transitionTypes} {...props}>
+        {content}
+      </Link>
     );
   }
 
-  const buttonProps = props as NativeButtonProps;
   return (
-    <button className={classes} {...buttonProps}>
-      {children}
-    </button>
+    <a href={href} className={classes} target="_blank" rel="noopener noreferrer" {...props}>
+      {content}
+    </a>
   );
 }

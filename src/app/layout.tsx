@@ -1,62 +1,70 @@
 import type { Metadata, Viewport } from "next";
-import { Syne, Plus_Jakarta_Sans, Instrument_Serif } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
-import { CONFIG, navItems } from "@/lib/config";
-import PillNav from "@/components/PillNav";
+import { CONFIG } from "@/lib/config";
+import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsappFloat from "@/components/WhatsappFloat";
-import SmoothScroll from "@/components/SmoothScroll";
+import RevealObserver from "@/components/RevealObserver";
 
-const syne = Syne({
+/*
+ * Tipografías del sitio publicado (Montserrat + Open Sans), autoalojadas como
+ * fuentes variables: sin dependencia de Google Fonts en el build ni en runtime.
+ * Licencia OFL-1.1 (vía @fontsource-variable).
+ */
+const montserrat = localFont({
+  src: "../fonts/montserrat-latin-wght.woff2",
   variable: "--font-heading",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: "100 900",
+  display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const openSans = localFont({
+  src: "../fonts/open-sans-latin-wght.woff2",
   variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const instrument = Instrument_Serif({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
+  weight: "300 800",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: `${CONFIG.nombre} | ${CONFIG.subtitulo}`,
-  description: `${CONFIG.nombre}: ${CONFIG.subtitulo}. ${CONFIG.direccion}. Pedí tu turno online.`,
+  description: `${CONFIG.subtitulo}, ${CONFIG.direccion}, con turnos por WhatsApp.`,
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#1c3322",
+  themeColor: "#1b4360",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${syne.variable} ${jakarta.variable} ${instrument.variable} h-full antialiased`}
+      className={`${montserrat.variable} ${openSans.variable} h-full`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-bone text-ink font-body">
-        <SmoothScroll />
-        <PillNav
-          logoText={CONFIG.nombre}
-          items={navItems}
-          baseColor="#2f6b4f"
-          pillColor="#ffffff"
-          pillTextColor="#2f6b4f"
-          hoveredPillTextColor="#ffffff"
-          ease="power2.easeOut"
-          initialLoadAnimation={false}
+      <head>
+        {/* Marca que hay JS antes del primer pintado: habilita los revelados al hacer scroll. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js')",
+          }}
         />
-        <main className="flex-1">{children}</main>
+      </head>
+      <body className="flex min-h-full flex-col bg-bone font-body text-ink">
+        <a
+          href="#contenido"
+          className="fixed top-3 left-3 z-[100] -translate-y-24 rounded-full bg-forest px-4 py-2 text-sm font-semibold text-white transition-transform duration-200 focus-visible:translate-y-0"
+        >
+          Saltar al contenido
+        </a>
+        <RevealObserver />
+        <Header />
+        <main id="contenido" className="flex-1">
+          {children}
+        </main>
         <Footer />
         <WhatsappFloat />
       </body>

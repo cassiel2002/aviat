@@ -1,20 +1,16 @@
-"use client";
-
-import { motion } from "framer-motion";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 
 /**
- * Template de ruta: transición de entrada suave entre páginas.
- * Un fade corto sin desplazamiento para evitar saltos al cambiar de módulo.
+ * Transición entre páginas con la View Transitions API del navegador:
+ * la página que sale se desvanece rápido (160 ms) y la nueva entra con un
+ * leve ascenso. Los títulos de área con `name` compartido se transforman
+ * de una página a otra (ver AreaTitle). Sin soporte del navegador, la
+ * navegación funciona igual, sin animación.
  */
 export default function Template({ children }: { children: ReactNode }) {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.45, ease: "easeOut" }}
-    >
-      {children}
-    </motion.div>
+    <ViewTransition enter="page-enter" exit="page-exit" default="none">
+      <div>{children}</div>
+    </ViewTransition>
   );
 }
