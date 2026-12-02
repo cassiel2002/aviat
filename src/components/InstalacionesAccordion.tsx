@@ -33,7 +33,7 @@ export default function InstalacionesAccordion({ items }: { items: GaleriaItem[]
                 >
                   <span
                     className={clsx(
-                      "font-heading text-[clamp(1.15rem,2.2vw,1.5rem)] font-semibold tracking-tight transition-colors duration-200",
+                      "font-heading text-[clamp(1.15rem,2.2vw,1.5rem)] font-semibold tracking-tight transition-colors duration-300",
                       isOpen ? "text-forest" : "text-ink/75 group-hover:text-forest"
                     )}
                   >
@@ -42,7 +42,7 @@ export default function InstalacionesAccordion({ items }: { items: GaleriaItem[]
                   <span
                     aria-hidden
                     className={clsx(
-                      "grid size-9 shrink-0 place-items-center rounded-full transition-[transform,background-color,color] duration-200 ease-[var(--ease-out)]",
+                      "grid size-9 shrink-0 place-items-center rounded-full transition-[transform,background-color,color] duration-[400ms] ease-[var(--ease-in-out)]",
                       isOpen ? "rotate-45 bg-forest text-white" : "bg-mist text-forest"
                     )}
                   >
@@ -54,8 +54,10 @@ export default function InstalacionesAccordion({ items }: { items: GaleriaItem[]
               <div
                 id={panelId}
                 className={clsx(
-                  "grid transition-[grid-template-rows,opacity] duration-300 ease-[var(--ease-out)]",
-                  isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                  "grid transition-[grid-template-rows,opacity] ease-[var(--ease-in-out)]",
+                  isOpen
+                    ? "grid-rows-[1fr] opacity-100 [transition-duration:520ms,420ms] [transition-delay:0ms,120ms]"
+                    : "grid-rows-[0fr] opacity-0 [transition-duration:420ms,200ms]"
                 )}
               >
                 <div className="overflow-hidden" inert={!isOpen}>
@@ -88,8 +90,8 @@ export default function InstalacionesAccordion({ items }: { items: GaleriaItem[]
             alt=""
             loading="lazy"
             className={clsx(
-              "absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-out",
-              i === shown ? "opacity-100" : "opacity-0"
+              "absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-[800ms] ease-[var(--ease-in-out)]",
+              i === shown ? "scale-100 opacity-100" : "scale-[1.03] opacity-0"
             )}
           />
         ))}

@@ -87,12 +87,12 @@ export default function Especialidades() {
         {resultados.length > 0 ? (
           <ul className="mt-10 grid grid-cols-1 border-t border-line sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3">
             {resultados.map((esp) => (
-              <li key={esp} className="border-b border-line">
+              <li key={esp} className="fade-item border-b border-line">
                 <a
                   href={whatsappUrl(mensajeTurno(esp))}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group -mx-3 flex items-center justify-between gap-4 rounded-xl px-3 py-4 transition-colors duration-150 hover:bg-mist"
+                  className="group -mx-3 flex items-center justify-between gap-4 rounded-xl px-3 py-4 transition-colors duration-300 hover:bg-mist"
                 >
                   <span className="font-semibold text-forest">{esp}</span>
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-leaf-d opacity-80 transition-opacity duration-150 group-hover:opacity-100">

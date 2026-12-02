@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { ArrowRight, Clock } from "lucide-react";
@@ -33,6 +33,14 @@ function TypePanel({ area }: { area: Area }) {
  */
 export default function AreasIndex() {
   const [active, setActive] = useState(0);
+  // Al recorrer la lista rápido con el mouse no se cambia la foto en cada fila:
+  // solo cuando el puntero se detiene ~120 ms sobre una.
+  const hoverTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+  const preview = (i: number, wait: number) => {
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => setActive(i), wait);
+  };
 
   return (
     <section
@@ -63,8 +71,8 @@ export default function AreasIndex() {
                 <div
                   key={area.slug}
                   className={clsx(
-                    "absolute inset-0 transition-opacity duration-300 ease-out",
-                    i === active ? "opacity-100" : "opacity-0"
+                    "absolute inset-0 transition-[opacity,transform] duration-[800ms] ease-[var(--ease-in-out)]",
+                    i === active ? "scale-100 opacity-100" : "scale-[1.03] opacity-0"
                   )}
                 >
                   {area.foto ? (
@@ -89,9 +97,9 @@ export default function AreasIndex() {
               <li key={area.slug} className="border-b border-line" {...reveal(i * 60)}>
                 <Link
                   href={area.href}
-                  onPointerEnter={() => setActive(i)}
-                  onFocus={() => setActive(i)}
-                  className="group relative -mx-4 flex items-start gap-6 rounded-2xl px-4 py-7 transition-colors duration-200 hover:bg-mist focus-visible:bg-mist sm:py-8"
+                  onPointerEnter={() => preview(i, 120)}
+                  onFocus={() => preview(i, 0)}
+                  className="group relative -mx-4 flex items-start gap-6 rounded-2xl px-4 py-7 transition-colors duration-[400ms] ease-[var(--ease-out)] hover:bg-mist focus-visible:bg-mist sm:py-8"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -108,7 +116,7 @@ export default function AreasIndex() {
                   </div>
                   <span
                     aria-hidden
-                    className="mt-1 grid size-11 shrink-0 place-items-center rounded-full border border-line text-forest transition-[transform,background-color,border-color,color] duration-200 ease-out group-hover:translate-x-1 group-hover:border-forest group-hover:bg-forest group-hover:text-white"
+                    className="mt-1 grid size-11 shrink-0 place-items-center rounded-full border border-line text-forest transition-[transform,background-color,border-color,color] duration-[400ms] ease-[var(--ease-out)] group-hover:translate-x-1 group-hover:border-forest group-hover:bg-forest group-hover:text-white"
                   >
                     <ArrowRight size={18} />
                   </span>

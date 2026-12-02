@@ -12,7 +12,7 @@ type Variant = "solid" | "outline" | "light";
  */
 const base =
   "group/btn inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-6 text-[0.975rem] font-semibold leading-none select-none " +
-  "transition-[transform,background-color,color,border-color] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97]";
+  "transition-[transform,background-color,color,border-color] duration-[250ms] ease-[var(--ease-out)] active:scale-[0.97]";
 
 const variants: Record<Variant, string> = {
   solid: "bg-forest text-white hover:bg-[var(--forest-press)]",
@@ -49,7 +49,7 @@ export default function Button({
       {trailing && (
         <span
           aria-hidden
-          className="inline-flex transition-transform duration-200 ease-[var(--ease-out)] group-hover/btn:translate-x-[3px]"
+          className="inline-flex transition-transform duration-300 ease-[var(--ease-out)] group-hover/btn:translate-x-[3px]"
         >
           {trailing}
         </span>

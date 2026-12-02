@@ -38,6 +38,8 @@ function Dropdown({ item, pathname }: { item: NavItem; pathname: string }) {
   const openedByHover = useRef(false);
   const active = isActive(pathname, item);
 
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
   // Cierra al cambiar de página (ajuste durante el render, sin efecto).
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
@@ -68,13 +70,17 @@ function Dropdown({ item, pathname }: { item: NavItem; pathname: string }) {
   const onEnter = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     window.clearTimeout(closeTimer.current);
-    if (!open) openedByHover.current = true;
-    setOpen(true);
+    // Pequeña espera: pasar el mouse por encima sin querer no lo abre.
+    closeTimer.current = window.setTimeout(() => {
+      if (!open) openedByHover.current = true;
+      setOpen(true);
+    }, 90);
   };
   const onLeave = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     openedByHover.current = false;
-    closeTimer.current = window.setTimeout(() => setOpen(false), 140);
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpen(false), 240);
   };
 
   return (
@@ -85,6 +91,7 @@ function Dropdown({ item, pathname }: { item: NavItem; pathname: string }) {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => {
+          window.clearTimeout(closeTimer.current);
           if (openedByHover.current) {
             openedByHover.current = false;
             setOpen(true);
@@ -103,7 +110,7 @@ function Dropdown({ item, pathname }: { item: NavItem; pathname: string }) {
           strokeWidth={2.25}
           aria-hidden
           className={clsx(
-            "transition-transform duration-200 ease-[var(--ease-out)]",
+            "transition-transform duration-300 ease-[var(--ease-in-out)]",
             open && "rotate-180"
           )}
         />
@@ -118,8 +125,8 @@ function Dropdown({ item, pathname }: { item: NavItem; pathname: string }) {
           "absolute top-full left-0 z-10 pt-2 origin-top-left",
           "transition-[opacity,transform,visibility] ease-[var(--ease-out)]",
           open
-            ? "visible scale-100 opacity-100 duration-[160ms]"
-            : "invisible -translate-y-1 scale-[0.97] opacity-0 duration-[120ms]"
+            ? "visible translate-y-0 scale-100 opacity-100 duration-[300ms]"
+            : "invisible -translate-y-1.5 scale-[0.98] opacity-0 duration-[220ms]"
         )}
       >
         <ul className="min-w-[220px] rounded-2xl border border-line bg-white p-1.5 shadow-[0_18px_40px_-18px_rgba(27,67,96,0.35)]">
@@ -131,7 +138,7 @@ function Dropdown({ item, pathname }: { item: NavItem; pathname: string }) {
                   href={child.href}
                   aria-current={current ? "page" : undefined}
                   className={clsx(
-                    "block rounded-xl px-3.5 py-2.5 text-[0.95rem] font-medium transition-colors duration-150",
+                    "block rounded-xl px-3.5 py-2.5 text-[0.95rem] font-medium transition-colors duration-200",
                     current ? "bg-mist text-forest" : "text-ink hover:bg-mist hover:text-forest"
                   )}
                 >
@@ -273,8 +280,8 @@ export default function Header() {
           "fixed inset-x-0 top-[68px] bottom-0 overflow-y-auto bg-white px-4 pb-10 lg:hidden",
           "transition-[opacity,transform,visibility] ease-[var(--ease-out)]",
           menuOpen
-            ? "visible translate-y-0 opacity-100 duration-[240ms]"
-            : "invisible -translate-y-2 opacity-0 duration-[160ms]"
+            ? "visible translate-y-0 opacity-100 duration-[420ms]"
+            : "invisible -translate-y-3 opacity-0 duration-[280ms]"
         )}
       >
         <nav aria-label="Menú" className="mx-auto w-[min(1200px,100%)] pt-4">
@@ -285,10 +292,10 @@ export default function Header() {
                 <li
                   key={link.href}
                   className={clsx(
-                    "border-b border-line transition-[opacity,transform] duration-300 ease-[var(--ease-out)]",
+                    "border-b border-line transition-[opacity,transform] duration-[450ms] ease-[var(--ease-out)]",
                     menuOpen ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
                   )}
-                  style={{ transitionDelay: menuOpen ? `${60 + i * 35}ms` : "0ms" }}
+                  style={{ transitionDelay: menuOpen ? `${100 + i * 45}ms` : "0ms" }}
                 >
                   <Link
                     href={link.href}
