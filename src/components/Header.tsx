@@ -120,6 +120,7 @@ function Dropdown({ item, pathname }: { item: NavItem; pathname: string }) {
       {/* Panel: entra desde su disparador (origin top-left), 160 ms ease-out. Sale más rápido. */}
       <div
         id={id}
+        data-nav-dropdown
         data-open={open || undefined}
         className={clsx(
           "absolute top-full left-0 z-10 pt-2 origin-top-left",
@@ -167,6 +168,14 @@ export default function Header() {
   }, []);
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  // Navegar desde el menú móvil: la página anterior está tapada por el menú, así
+  // que la transición no la muestra; el menú se disuelve directo en la nueva.
+  const markNavFromMenu = useCallback(() => {
+    const root = document.documentElement;
+    root.dataset.navFrom = "menu";
+    window.setTimeout(() => delete root.dataset.navFrom, 1200);
+  }, []);
 
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
@@ -299,7 +308,9 @@ export default function Header() {
                 >
                   <Link
                     href={link.href}
-                    onClick={closeMenu}
+                    // Si cambia de página, el menú se cierra dentro de la transición
+                    // (se desvanece mientras entra la página nueva). Si es la misma, se cierra acá.
+                    onClick={current ? closeMenu : markNavFromMenu}
                     aria-current={current ? "page" : undefined}
                     className={clsx(
                       "flex items-center justify-between py-4 font-heading text-xl font-semibold tracking-tight",

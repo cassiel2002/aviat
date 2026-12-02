@@ -159,6 +159,40 @@ a {
     opacity: 0;
   }
 }
+
+/* Menú móvil y desplegable: al elegir una página no desaparecen de golpe,
+   se desvanecen mientras entra la página nueva. */
+#menu-movil {
+  view-transition-name: menu-movil;
+}
+[data-nav-dropdown] {
+  view-transition-name: nav-dropdown;
+}
+::view-transition-group(menu-movil),
+::view-transition-group(nav-dropdown) {
+  animation: none;
+}
+/* Solo se ve la captura saliente; el menú real ya está cerrado debajo. */
+::view-transition-new(menu-movil),
+::view-transition-new(nav-dropdown) {
+  animation: none;
+  opacity: 0;
+}
+::view-transition-old(menu-movil),
+::view-transition-old(nav-dropdown) {
+  animation: 380ms var(--ease-in-out) both vt-menu-out;
+}
+html[data-nav-from="menu"]::view-transition-old(.page-exit),
+html[data-nav-from="menu"]::view-transition-old(page) {
+  animation: none;
+  opacity: 0;
+}
+@keyframes vt-menu-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
 @keyframes vt-in {
   from {
     opacity: 0;
